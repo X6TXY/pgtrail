@@ -29,6 +29,8 @@ const (
 	// An entry is complete when its backend sent no lines for this long
 	entryIdle = 2 * time.Second
 	maxLine   = 1 << 20
+	// A few such lines can be SQL that mentions a severity; this many are a wrong prefix
+	unrecognisedWarning = 5
 )
 
 func env(name, fallback string) string {
@@ -45,6 +47,9 @@ type app struct {
 	stdout   *bufio.Writer
 	// host names the database in records read from a log file
 	host string
+	// prefix is the configured log_line_prefix, for messages
+	prefix string
+	warned bool
 }
 
 func main() {
@@ -71,7 +76,7 @@ func main() {
 	if *format != "syslog" && *format != "log" {
 		log.Fatalf("unknown -format %q", *format)
 	}
-	a := &app{pipeline: pipeline.New(prefix), host: *host}
+	a := &app{pipeline: pipeline.New(prefix), host: *host, prefix: *prefixFlag}
 	if *vlogsURL != "" {
 		a.vlogs = output.NewVictoriaLogs(*vlogsURL)
 	}
@@ -152,6 +157,18 @@ func (a *app) feed(line string, logFile bool) {
 	if result.Record != nil {
 		a.emit(result.Record)
 	}
+	// Said once as soon as it is certain, then counted in the hourly report
+	if !a.warned && a.pipeline.Unrecognised >= unrecognisedWarning {
+		a.warned = true
+		a.warnPrefix(a.pipeline.Unrecognised, a.pipeline.UnrecognisedSample)
+		a.pipeline.Unrecognised = 0
+	}
+}
+
+func (a *app) warnPrefix(lines int, sample string) {
+	log.Printf("WARNING: %d lines start a log entry but do not match -log-line-prefix %q, so their entries are "+
+		"not sent. The database writes %q. Set -log-line-prefix to the exact log_line_prefix of the database, "+
+		"trailing space included", lines, a.prefix, sample)
 }
 
 // emit needs a.mu.
@@ -207,7 +224,12 @@ func (a *app) report() {
 	a.mu.Lock()
 	lines, chars := a.pipeline.DroppedLines, a.pipeline.DroppedChars
 	a.pipeline.DroppedLines, a.pipeline.DroppedChars = 0, 0
+	unrecognised, sample := a.pipeline.Unrecognised, a.pipeline.UnrecognisedSample
+	a.pipeline.Unrecognised = 0
 	a.mu.Unlock()
+	if unrecognised >= unrecognisedWarning {
+		a.warnPrefix(unrecognised, sample)
+	}
 	if lines > 0 {
 		log.Printf("dropped %d lines that belong to no postgres entry, %d chars", lines, chars)
 	}

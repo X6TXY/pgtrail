@@ -2,6 +2,7 @@
 package pipeline
 
 import (
+	"regexp"
 	"strings"
 	"time"
 
@@ -10,6 +11,12 @@ import (
 	"github.com/X6TXY/pgtrail/internal/record"
 	"github.com/X6TXY/pgtrail/internal/text"
 )
+
+// A severity as Postgres writes it after the prefix. A line that has one but does not match the configured
+// log_line_prefix is the start of an entry that was not recognised.
+var severity = regexp.MustCompile(`(?:^|[^A-Za-z])(?:LOG|ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|DEBUG[1-5]?|DETAIL|HINT|CONTEXT|STATEMENT):  `)
+
+const maxSample = 120
 
 // Pipeline keeps the state shared by all inputs: a reconnecting sender must not make it forget an open
 // parameter value or a half-assembled entry. It is not safe for concurrent use.
@@ -24,6 +31,12 @@ type Pipeline struct {
 
 	// Lines that belong to no Postgres entry and their total length: their content is never kept
 	DroppedLines, DroppedChars int
+
+	// Unrecognised counts lines that look like the start of an entry but do not match log_line_prefix: the
+	// configured prefix differs from the one the database uses. UnrecognisedSample is the prefix of the
+	// first such line as the database wrote it, without the message.
+	Unrecognised       int
+	UnrecognisedSample string
 }
 
 func New(prefix *parse.Prefix) *Pipeline {
@@ -47,6 +60,9 @@ func (p *Pipeline) Feed(raw string, now time.Time) Result {
 		return p.drop(raw)
 	}
 	_, head := p.prefix.Match(line.Msg)
+	if !head {
+		p.suspect(line.Msg)
+	}
 	return p.process(line, head, now)
 }
 
@@ -61,11 +77,23 @@ func (p *Pipeline) FeedLog(raw, host string, now time.Time) Result {
 			at = now.UTC().Format(time.RFC3339Nano)
 		}
 		p.filePID, p.fileTime, p.fileEntry = head.PID, at, true
-	} else if !p.fileEntry {
-		// Reading started in the middle of an entry
-		return p.drop(raw)
+	} else {
+		p.suspect(raw)
+		if !p.fileEntry {
+			// Reading started in the middle of an entry
+			return p.drop(raw)
+		}
 	}
 	return p.process(parse.Line{Time: p.fileTime, Host: host, PID: p.filePID, Msg: raw}, ok, now)
+}
+
+// suspect notes a line without the configured prefix that nevertheless looks like the start of an entry.
+func (p *Pipeline) suspect(msg string) {
+	if found := severity.FindStringIndex(msg); found != nil {
+		if p.Unrecognised++; p.UnrecognisedSample == "" {
+			p.UnrecognisedSample = text.Truncate(msg[:found[1]], maxSample)
+		}
+	}
 }
 
 func (p *Pipeline) drop(raw string) Result {

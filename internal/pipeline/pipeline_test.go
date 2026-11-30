@@ -166,3 +166,33 @@ func TestLogFile(t *testing.T) {
 		t.Errorf("got %v", records[1])
 	}
 }
+
+func TestUnrecognisedPrefix(t *testing.T) {
+	// The database has no space at the end of its prefix, the configuration does
+	prefix, _ := parse.CompilePrefix(parse.DefaultPrefix)
+	p := New(prefix)
+	now := time.Now()
+	for _, line := range []string{
+		"2026-11-30 10:00:00.000 UTC [5] [user=app,db=shop,app=api]LOG:  duration: 300 ms  statement: select 'secret'",
+		"\tfrom t",
+		"2026-11-30 10:00:00.000 UTC [1] LOG:  checkpoint starting: time",
+		"2026-11-30 10:00:00.000 UTC [5] [user=app,db=shop,app=api]DETAIL:  Parameters: $1 = 'secret'",
+	} {
+		p.FeedLog(line, "db-1", now)
+	}
+	if p.Unrecognised != 2 || p.UnrecognisedSample != "2026-11-30 10:00:00.000 UTC [5] [user=app,db=shop,app=api]LOG:  " {
+		t.Fatalf("%d unrecognised, sample %q", p.Unrecognised, p.UnrecognisedSample)
+	}
+
+	p = New(prefix)
+	for _, line := range []string{
+		"2026-11-30 10:00:00.000 UTC [5] [user=app,db=shop,app=api] LOG:  duration: 300 ms  statement: select",
+		"\t1 -- a comment, an ERROR: with one space, a catalog: pg_class",
+		"2026-11-30T10:00:00Z db-1 postgres[5]: #011from t",
+	} {
+		p.FeedLog(line, "db-1", now)
+	}
+	if p.Unrecognised != 0 {
+		t.Fatalf("%d unrecognised in a well-formed log, sample %q", p.Unrecognised, p.UnrecognisedSample)
+	}
+}

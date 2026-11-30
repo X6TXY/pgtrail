@@ -46,7 +46,8 @@ pgtrail -listen 127.0.0.1:5140 -victorialogs-url http://127.0.0.1:9428
 ```
 
 `-log-line-prefix` must be exactly the `log_line_prefix` of the database, trailing space included. If it is
-not, no line is recognised as the start of an entry and nothing useful is sent.
+not, entries are not recognised and not sent; pgtrail then prints a warning with the prefix the database
+actually writes.
 
 | Flag | Environment | Default | |
 |---|---|---|---|
