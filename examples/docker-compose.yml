@@ -1,0 +1,67 @@
+# Postgres → pgtrail → VictoriaLogs. See README.md next to this file.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    # The log directory is a volume shared with pgtrail: it has to exist and be writable before Postgres starts
+    entrypoint:
+      - sh
+      - -c
+      - mkdir -p /logs && chown postgres /logs && chmod 755 /logs && exec docker-entrypoint.sh "$$@"
+      - --
+    command:
+      - postgres
+      - -c
+      - logging_collector=on
+      - -c
+      - log_directory=/logs
+      - -c
+      - log_filename=postgresql-%Y-%m-%d.log
+      - -c
+      - log_file_mode=0644
+      - -c
+      # The trailing space is part of the prefix
+      - "log_line_prefix=%m [%p] %q[user=%u,db=%d,app=%a] "
+      - -c
+      - log_timezone=UTC
+      # Everything slower than this is logged with its parameters
+      - -c
+      - log_min_duration_statement=100ms
+      - -c
+      - log_lock_waits=on
+      - -c
+      - deadlock_timeout=200ms
+      - -c
+      - log_checkpoints=on
+      - -c
+      - log_autovacuum_min_duration=0
+    volumes:
+      - pglogs:/logs
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 2s
+      retries: 30
+
+  victorialogs:
+    image: victoriametrics/victoria-logs:v1.55.0
+    ports:
+      - 127.0.0.1:9428:9428
+
+  pgtrail:
+    build: ..
+    command:
+      - -file=/logs/postgresql-*.log
+      - -from-start
+      - -host=demo-db
+      - -victorialogs-url=http://victorialogs:9428
+    volumes:
+      - pglogs:/logs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      victorialogs:
+        condition: service_started
+
+volumes:
+  pglogs:

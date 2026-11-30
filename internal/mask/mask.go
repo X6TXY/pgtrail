@@ -121,6 +121,11 @@ func (m *Masker) Message(pid, msg string) string {
 	return msg
 }
 
+// Reset forgets an open value of the backend: its next message starts a new log entry.
+func (m *Masker) Reset(pid string) {
+	delete(m.open, pid)
+}
+
 func (m *Masker) set(pid string, open bool) {
 	if open {
 		m.open[pid] = true

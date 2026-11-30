@@ -13,14 +13,16 @@ const DefaultPrefix = "%m [%p] %q[user=%u,db=%d,app=%a] "
 
 // Head is the first line of a Postgres log entry, split by log_line_prefix.
 type Head struct {
+	// Time and PID are empty when the prefix has no %m, %t or %p
+	Time, PID     string
 	User, DB, App string
 	Level, Text   string
 }
 
 // Prefix recognises the first line of a log entry for one log_line_prefix setting.
 type Prefix struct {
-	re                         *regexp.Regexp
-	user, db, app, level, text int
+	re                                    *regexp.Regexp
+	time, pid, user, db, app, level, text int
 }
 
 const timestamp = `\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)? \S+`
@@ -33,14 +35,14 @@ var escapes = map[byte]string{
 	'e': `[0-9A-Z]{5}`, 'c': `[0-9a-f]+\.[0-9a-f]+`, 'v': `(?:\d+/\d+)?`,
 }
 
-var named = map[byte]string{'a': "app", 'u': "user", 'd': "db"}
+var named = map[byte]string{'a': "app", 'u': "user", 'd': "db", 'p': "pid", 'm': "time", 't': "time"}
 
 // CompilePrefix builds the matcher for a log_line_prefix value as set in postgresql.conf.
 func CompilePrefix(prefix string) (*Prefix, error) {
 	var re strings.Builder
 	re.WriteString(`^[` + text.Space + `]*`)
 	optional := false
-	used := map[byte]bool{}
+	used := map[string]bool{}
 	for i := 0; i < len(prefix); i++ {
 		if prefix[i] != '%' {
 			re.WriteString(regexp.QuoteMeta(prefix[i : i+1]))
@@ -66,8 +68,8 @@ func CompilePrefix(prefix string) (*Prefix, error) {
 			}
 		case escapes[c] != "":
 			pattern := escapes[c]
-			if name := named[c]; name != "" && !used[c] {
-				used[c] = true
+			if name := named[c]; name != "" && !used[name] {
+				used[name] = true
 				pattern = "(?P<" + name + ">" + pattern + ")"
 			}
 			if padded {
@@ -88,6 +90,7 @@ func CompilePrefix(prefix string) (*Prefix, error) {
 	}
 	return &Prefix{
 		re:   compiled,
+		time: compiled.SubexpIndex("time"), pid: compiled.SubexpIndex("pid"),
 		user: compiled.SubexpIndex("user"), db: compiled.SubexpIndex("db"), app: compiled.SubexpIndex("app"),
 		level: compiled.SubexpIndex("level"), text: compiled.SubexpIndex("text"),
 	}, nil
@@ -105,5 +108,5 @@ func (p *Prefix) Match(msg string) (Head, bool) {
 		}
 		return m[i]
 	}
-	return Head{User: group(p.user), DB: group(p.db), App: group(p.app), Level: m[p.level], Text: m[p.text]}, true
+	return Head{Time: group(p.time), PID: group(p.pid), User: group(p.user), DB: group(p.db), App: group(p.app), Level: m[p.level], Text: m[p.text]}, true
 }

@@ -10,6 +10,8 @@ type Entry struct {
 	Time, Host, PID string
 	Head            Head
 	Lines           []string
+	// Limit is the length at which the transport cuts a line, 0 if it does not
+	Limit int
 
 	updated time.Time
 	// Continuations of an error's DETAIL and CONTEXT are not kept: they can hold key values
@@ -61,7 +63,7 @@ func (a *Assembler) Add(line Line, now time.Time) *Entry {
 	a.seq++
 	a.pending[line.PID] = &Entry{
 		Time: line.Time, Host: line.Host, PID: line.PID, Head: head,
-		Lines: []string{head.Text}, updated: now, seq: a.seq,
+		Lines: []string{head.Text}, Limit: line.Limit, updated: now, seq: a.seq,
 	}
 	return entry
 }

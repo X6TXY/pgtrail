@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -120,5 +121,48 @@ func TestUnknownApplication(t *testing.T) {
 	got := p.Idle(now, 0)
 	if len(got) != 1 || got[0]["app"] != "[unknown]" || got[0]["service.name"] != "postgres" || got[0]["sql"] != "select 1" {
 		t.Fatalf("got %v", got)
+	}
+}
+
+func TestLogFile(t *testing.T) {
+	prefix, _ := parse.CompilePrefix(parse.DefaultPrefix)
+	p := New(prefix)
+	now := time.Now()
+	long := strings.Repeat("x", 9000)
+	lines := []string{
+		"\tcontinuation of an entry that started before we did",
+		"2026-11-30 15:00:00.123 +05 [42] [user=app,db=shop,app=api] LOG:  duration: 512.3 ms  execute s1: SELECT *",
+		"\tFROM orders WHERE note = $1 AND " + long + " = $2",
+		"2026-11-30 15:00:00.123 +05 [42] [user=app,db=shop,app=api] DETAIL:  Parameters: $1 = 'Ivan",
+		"Petrov', $2 = '7'",
+		"2026-11-30 15:00:01.000 +05 [43] LOG:  checkpoint starting: time",
+	}
+	var records []record.Record
+	for _, line := range lines {
+		result := p.FeedLog(line, "db-1", now)
+		if strings.Contains(result.Line.Msg, "Ivan") || strings.Contains(result.Line.Msg, "Petrov") {
+			t.Errorf("data left in %q", result.Line.Msg)
+		}
+		if result.Record != nil {
+			records = append(records, result.Record)
+		}
+	}
+	records = append(records, p.Idle(now, 0)...)
+	if len(records) != 2 || p.DroppedLines != 1 {
+		t.Fatalf("%d records, %d dropped: %v", len(records), p.DroppedLines, records)
+	}
+	slow := records[0]
+	want := map[string]any{
+		"_time": "2026-11-30T10:00:00.123Z", "pid": int64(42), "db.host": "db-1", "service.name": "api",
+		"event": "postgres.query.slow", "duration_ms": 512.3, "truncated": false,
+		"sql": "SELECT *\n\tFROM orders WHERE note = $1 AND " + long + " = $2",
+	}
+	for key, value := range want {
+		if slow[key] != value {
+			t.Errorf("%s = %v, want %v", key, slow[key], value)
+		}
+	}
+	if records[1]["event"] != "postgres.checkpoint" || records[1]["pid"] != int64(43) {
+		t.Errorf("got %v", records[1])
 	}
 }

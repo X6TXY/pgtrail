@@ -14,11 +14,7 @@ import (
 // Record is one log record: field name → string, number or boolean.
 type Record map[string]any
 
-const (
-	// Log sinks cut a message at about 8 KB: the SQL is incomplete and its fingerprint will not match a span
-	truncatedAt = 7900
-	maxText     = 4000
-)
+const maxText = 4000
 
 var (
 	// The SQL follows the colon on the same line or, for multi-line statements, starts on the next
@@ -50,7 +46,7 @@ func From(e *parse.Entry) Record {
 	}
 	truncated := false
 	for _, line := range e.Lines {
-		if len(line) >= truncatedAt && text.Len(line) >= truncatedAt {
+		if e.Limit > 0 && len(line) >= e.Limit && text.Len(line) >= e.Limit {
 			truncated = true
 		}
 	}

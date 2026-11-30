@@ -19,9 +19,15 @@ var (
 	safeHost   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`)
 )
 
-// Line is one syslog message from Postgres.
+// SyslogLimit is where log sinks cut a message, at about 8 KB. An entry with a line this long has
+// incomplete SQL, and its fingerprint will not match a span.
+const SyslogLimit = 7900
+
+// Line is one line of the Postgres log.
 type Line struct {
 	Time, Host, PID, Msg string
+	// Limit is the length at which the transport cuts a line, 0 if it does not
+	Limit int
 }
 
 // SyslogLine parses a line in the format "<time> <host> <program>[<pid>]: <message>".
@@ -31,5 +37,5 @@ func SyslogLine(line string) (Line, bool) {
 	if m == nil || m[3] != Program || !safeHost.MatchString(m[2]) {
 		return Line{}, false
 	}
-	return Line{Time: m[1], Host: m[2], PID: m[4], Msg: m[5]}, true
+	return Line{Time: m[1], Host: m[2], PID: m[4], Msg: m[5], Limit: SyslogLimit}, true
 }
