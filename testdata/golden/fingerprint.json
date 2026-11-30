@@ -1,0 +1,2162 @@
+[
+{
+"sql": "SELECT 1",
+"normalized": "select ?",
+"fingerprint": "7ae509fc5e11f3bd"
+},
+{
+"sql": "select  1 ;",
+"normalized": "select ?",
+"fingerprint": "7ae509fc5e11f3bd"
+},
+{
+"sql": "SELECT * FROM orders WHERE id = $1",
+"normalized": "select * from orders where id = ?",
+"fingerprint": "3dbea5a1880b79f5"
+},
+{
+"sql": "select * from orders where id = 42",
+"normalized": "select * from orders where id = ?",
+"fingerprint": "3dbea5a1880b79f5"
+},
+{
+"sql": "SELECT * FROM orders WHERE status = 'NEW' AND note = 'it''s'",
+"normalized": "select * from orders where status = ? and note = ?",
+"fingerprint": "004d2a80046d7737"
+},
+{
+"sql": "SELECT * FROM \"Order\" WHERE \"id\" IN ($1, $2, $3)",
+"normalized": "select * from \"order\" where \"id\" in (?)",
+"fingerprint": "15dde4d72cdd7532"
+},
+{
+"sql": "SELECT * FROM \"Order\" WHERE \"id\" IN ($1)",
+"normalized": "select * from \"order\" where \"id\" in (?)",
+"fingerprint": "15dde4d72cdd7532"
+},
+{
+"sql": "select * from t where id in (1,2,3) and x = any(array[$1, $2])",
+"normalized": "select * from t where id in (?) and x = any(array[?])",
+"fingerprint": "7a40a29d592deccd"
+},
+{
+"sql": "INSERT INTO t (a, b) VALUES ($1, $2), ($3, $4), ($5, $6)",
+"normalized": "insert into t (a, b) values (?)",
+"fingerprint": "db9d31b560a89d38"
+},
+{
+"sql": "INSERT INTO t (a, b, c) VALUES ($1, $2::jsonb, now()), ($3, $4::jsonb, now()), ($5, $6::jsonb, now())",
+"normalized": "insert into t (a, b, c) values (?, ?::jsonb, now())",
+"fingerprint": "61eae9e9028c48c7"
+},
+{
+"sql": "insert into t values ($1, f(g($2))), ($3, f(g($4)))",
+"normalized": "insert into t values (?, f(g(?))), (?, f(g(?)))",
+"fingerprint": "974d7ccf2838a152"
+},
+{
+"sql": "SELECT a1, t2.col_3 FROM t2 WHERE x = -5 AND y = 3.14 AND z = 1e10 AND w = 1.5x",
+"normalized": "select a1, t2.col_3 from t2 where x = ? and y = ? and z = 1e10 and w = ?.5x",
+"fingerprint": "9a2294626b3d2d51"
+},
+{
+"sql": "select * from t where a is null and b = true and c = FALSE and \"null\" = 1 and nullable = 2",
+"normalized": "select * from t where a is ? and b = ? and c = ? and \"null\" = ? and nullable = ?",
+"fingerprint": "357a625f33944b70"
+},
+{
+"sql": "select /* comment with $1 */ a -- trailing 42\n from t",
+"normalized": "select a from t",
+"fingerprint": "4db332be22833ff1"
+},
+{
+"sql": "select /* open comment",
+"normalized": "select /* open comment",
+"fingerprint": "7a5b6a44cb83361b"
+},
+{
+"sql": "select 'multi\nline' , a\n\tfrom\tt",
+"normalized": "select ? , a from t",
+"fingerprint": "a1078371ce520e8e"
+},
+{
+"sql": "SELECT#012#011a,#012#011b#012FROM t#012WHERE id = $1",
+"normalized": "select a, b from t where id = ?",
+"fingerprint": "9bdb850d551725ac"
+},
+{
+"sql": "select a from t where b = $10 and c = $2::int4 limit 10 offset 20",
+"normalized": "select a from t where b = ? and c = ?::int4 limit ? offset ?",
+"fingerprint": "ac666fe09968030e"
+},
+{
+"sql": "UPDATE t SET a = a - 1, b = b-1, c = -1 WHERE id = $1;;",
+"normalized": "update t set a = a - ?, b = b-?, c = ? where id = ?",
+"fingerprint": "1c27b41ccba83fe0"
+},
+{
+"sql": "select * from \u0437\u0430\u043a\u0430\u0437\u044b where \u0438\u043c\u044f = $1 and \u0401\u0436 = 5",
+"normalized": "select * from \u0437\u0430\u043a\u0430\u0437\u044b where \u0438\u043c\u044f = ? and \u0451\u0436 = ?",
+"fingerprint": "c61bf1c6dd5fe702"
+},
+{
+"sql": "select 'unterminated",
+"normalized": "select 'unterminated",
+"fingerprint": "bc5cd16258b30b6a"
+},
+{
+"sql": "select x.1, \"a\"1, a.5, 5., .5, 1.2.3, 1..2",
+"normalized": "select x.1, \"a\"1, a.5, ?., .5, ?.3, ?..2",
+"fingerprint": "6103f7fc498018c6"
+},
+{
+"sql": "select ((($1))), (($1, $2)), ( $1 , $2 ), [ 1 , 2 ]",
+"normalized": "select (((?))), ((?)), (?), [?]",
+"fingerprint": "e92afaa5955a67f5"
+},
+{
+"sql": "select (a, (b), (c)), (a, (b), (c)), (a, (b), (d))",
+"normalized": "select (a, (b), (c)), (a, (b), (d))",
+"fingerprint": "9ba18e95194a8060"
+},
+{
+"sql": "select (a, ((b))), (a, ((b)))",
+"normalized": "select (a, ((b))), (a, ((b)))",
+"fingerprint": "a243aa7aaf919984"
+},
+{
+"sql": "select * from t where x in (null, true, 3) and y in ((1), (2))",
+"normalized": "select * from t where x in (?) and y in ((?))",
+"fingerprint": "5adde35985c1a698"
+},
+{
+"sql": "values (1, 2) , (3, 4),(5,6)",
+"normalized": "values (?)",
+"fingerprint": "02ea0122c8fd0fd2"
+},
+{
+"sql": "",
+"normalized": "",
+"fingerprint": "da39a3ee5e6b4b0d"
+},
+{
+"sql": " ; ",
+"normalized": "",
+"fingerprint": "da39a3ee5e6b4b0d"
+},
+{
+"sql": "SELECT \u0130D, \u00b2x, x\u00b2 FROM t WHERE a = \u0661\u0662 AND b = $\u0661",
+"normalized": "select i\u0307d, \u00b2x, x\u00b2 from t where a = ? and b = ?",
+"fingerprint": "466a487847c668e5"
+},
+{
+"sql": "select 1\u001f+\u00a02",
+"normalized": "select ? + ?",
+"fingerprint": "fb4b4b74f5ea0add"
+},
+{
+"sql": "select #0401, #037x, #999",
+"normalized": "select #?, x, #?",
+"fingerprint": "5cf092dcad6e0d74"
+},
+{
+"sql": ",)nulla1(select",
+"normalized": ",)nulla1(select",
+"fingerprint": "eba22018065429bb"
+},
+{
+"sql": "$2,\n'abc'set\u00a0.\u001fwhereset3.14#012",
+"normalized": "?, ?set . whereset3.14",
+"fingerprint": "7d77091d64989827"
+},
+{
+"sql": "update1e103.14",
+"normalized": "update1e103.14",
+"fingerprint": "954068d9e42be000"
+},
+{
+"sql": "0(''\u00b2t1",
+"normalized": "?(?\u00b2t1",
+"fingerprint": "081e9a4c43a558d1"
+},
+{
+"sql": "\u0661\u0662 ( t1 'multi\nline' in   values $",
+"normalized": "? ( t1 ? in values $",
+"fingerprint": "4b64f0311733ca5e"
+},
+{
+"sql": "42.col_1true[$1set",
+"normalized": "?.col_1true[?set",
+"fingerprint": "942e5569ae52c4db"
+},
+{
+"sql": "insert into t values (null, true), (null, true), (null, true), (null, true);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "1e10-)3.14update",
+"normalized": "1e10-)?.14update",
+"fingerprint": "a37921002aa057b7"
+},
+{
+"sql": "values$2\"Order\"",
+"normalized": "values?\"order\"",
+"fingerprint": "c514a3f3e07d92e2"
+},
+{
+"sql": ";",
+"normalized": "",
+"fingerprint": "da39a3ee5e6b4b0d"
+},
+{
+"sql": "''$2/*;now();=*/ /* c */#011array",
+"normalized": "?? array",
+"fingerprint": "699236c4127c50f7"
+},
+{
+"sql": "] [ \u0130 \t ( ] \u00b2 select ::jsonb \u001f )",
+"normalized": "] [ i\u0307 ( ] \u00b2 select ::jsonb )",
+"fingerprint": "22c99a373fadd477"
+},
+{
+"sql": "\" ) null /* c */ , \u0416 col_1 , 3.14",
+"normalized": "\" ) ? , \u0436 col_1 , ?",
+"fingerprint": "434a37fdcf33232b"
+},
+{
+"sql": "and ( ( \u0416",
+"normalized": "and ( ( \u0436",
+"fingerprint": "c6d8ba53691088ba"
+},
+{
+"sql": "0 array -7 1e10 1.5x /* insert into t -7 ( update",
+"normalized": "? array ? 1e10 ?.5x /* insert into t ? ( update",
+"fingerprint": "9f6dc410da101654"
+},
+{
+"sql": "from 42 $1 in",
+"normalized": "from ? ? in",
+"fingerprint": "a3b3378b86cef4cd"
+},
+{
+"sql": "; --c\n \u00b2 [",
+"normalized": "; \u00b2 [",
+"fingerprint": "bdbbf8508753e2b8"
+},
+{
+"sql": "[ $1 _ #012 and $10 \u0130 #011",
+"normalized": "[ ? _ and ? i\u0307",
+"fingerprint": "67d73c8f39430b54"
+},
+{
+"sql": "*/ from ] 42 \u00b2 ) \t   NULL",
+"normalized": "*/ from ] ? \u00b2 ) ?",
+"fingerprint": "ac0cdfa9938c5111"
+},
+{
+"sql": "\u0416in-7)",
+"normalized": "\u0436in-?)",
+"fingerprint": "d2eb8cb52d4e2d95"
+},
+{
+"sql": "insert into t values (null, true)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": ", \" , '' \u001f select ( \u0416 #011 /*",
+"normalized": ", \" , ? select ( \u0436 /*",
+"fingerprint": "8f8441a48a8b8f45"
+},
+{
+"sql": "$2col_1,SELECT\n'it''s'/* c */.a11.5x)x.y'it''s'update",
+"normalized": "?col_1,select ? .a11.5x)x.y?update",
+"fingerprint": "88d3be01e8a065b7"
+},
+{
+"sql": "'it''s'3.14.5--c\n",
+"normalized": "?3.14.5",
+"fingerprint": "498af734f9a229af"
+},
+{
+"sql": "\"Order\"t1and",
+"normalized": "\"order\"t1and",
+"fingerprint": "9fba038ba8aa2cab"
+},
+{
+"sql": "- - 1 \u0130 null = col_1 ( SELECT ? insert into t",
+"normalized": "- - ? i\u0307 ? = col_1 ( select ? insert into t",
+"fingerprint": "914cf876d08ff016"
+},
+{
+"sql": ".5 array )",
+"normalized": ".5 array )",
+"fingerprint": "af3e884f49e3e8e6"
+},
+{
+"sql": "\u0416 \u00a0 /* c */ , where \u001f true in $2 .5 from ] 42 SELECT",
+"normalized": "\u0436 , where ? in ? .5 from ] ? select",
+"fingerprint": "d3a5275fe2b9243d"
+},
+{
+"sql": "whereFALSE\u0416t1(where,",
+"normalized": "wherefalse\u0436t1(where,",
+"fingerprint": "3df943eee9721392"
+},
+{
+"sql": "updatet1\u00a0.'(from)\u001f*/",
+"normalized": "updatet1 .'(from) */",
+"fingerprint": "71b245e9981c0b8f"
+},
+{
+"sql": " _::jsonbNULL)set\"?update\u001f$1",
+"normalized": "_::jsonbnull)set\"?update ?",
+"fingerprint": "ef42574f7bd02a19"
+},
+{
+"sql": ")\t(=\u0130FALSE$1),(,",
+"normalized": ") (=i\u0307??),(,",
+"fingerprint": "9f800b0149e1ff11"
+},
+{
+"sql": "( ] \u001f $10 from update col_1 now() $2",
+"normalized": "( ] ? from update col_1 now() ?",
+"fingerprint": "a671b6a7b21aaf7f"
+},
+{
+"sql": "and select",
+"normalized": "and select",
+"fingerprint": "a572cd070e03e990"
+},
+{
+"sql": "true FALSE 1e10 from )",
+"normalized": "? ? 1e10 from )",
+"fingerprint": "ff226dd674d0821b"
+},
+{
+"sql": "'abc'select\n\u00a01e10\u00b2_--c\nNULL]",
+"normalized": "?select 1e10\u00b2_ ?]",
+"fingerprint": "7bdfe19bac04a3e8"
+},
+{
+"sql": "'abc' ; \u0416 \u00a0 SELECT '' ( /*",
+"normalized": "? ; \u0436 select ? ( /*",
+"fingerprint": "6b53e998d8c96f47"
+},
+{
+"sql": ".",
+"normalized": ".",
+"fingerprint": "3a52ce780950d4d9"
+},
+{
+"sql": "- $1 'multi\nline' $1 ) 1e10",
+"normalized": "- ? ? ? ) 1e10",
+"fingerprint": "92e4bedc7641c9c7"
+},
+{
+"sql": "insert into t values ($1, $2)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "-7 1 from - 3.14 \u0661\u0662 ?    NULL 0 SELECT $2 ( $",
+"normalized": "? ? from - ? ? ? ? ? select ? ( $",
+"fingerprint": "d54c18dc3e916ff2"
+},
+{
+"sql": "''NULL0$10",
+"normalized": "?null0?",
+"fingerprint": "5fd2da1c8166e14c"
+},
+{
+"sql": "'abc'$10)[''array  3.14?1.5x'  ",
+"normalized": "??)[?array ??1.5x'",
+"fingerprint": "8803d10542a0c609"
+},
+{
+"sql": "insert into t values (null, true) , (null, true) , (null, true)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values (x),(x),(x)",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "/*inarray($10",
+"normalized": "/*inarray(?",
+"fingerprint": "e04eb89b72dc0ce9"
+},
+{
+"sql": "SELECT t1 ::jsonb [ 42 1 \u001f",
+"normalized": "select t1 ::jsonb [ ? ?",
+"fingerprint": "4d915ac9de7d6c00"
+},
+{
+"sql": "'abc',.\u0130(\u0661\u0662'multi\nline'",
+"normalized": "?,.i\u0307(??",
+"fingerprint": "e7dcb9edd9364075"
+},
+{
+"sql": "42, ::jsonbcol_1#011 ''].5t1)[#012",
+"normalized": "?, ::jsonbcol_1 ?].5t1)[",
+"fingerprint": "2282b543870cdc98"
+},
+{
+"sql": "\u00b2\u00b2\n_42](#011values",
+"normalized": "\u00b2\u00b2 _42]( values",
+"fingerprint": "541b5729e1213a86"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),($1,$2::jsonb, now()) returning id",
+"normalized": "insert into t values (?,?::jsonb, now()) returning id",
+"fingerprint": "54273627dd8468f0"
+},
+{
+"sql": "FALSE--c\n''col_1$1[",
+"normalized": "? ?col_1?[",
+"fingerprint": "9e40fb582bbb4541"
+},
+{
+"sql": "/* select ) $ set array",
+"normalized": "/* select ) $ set array",
+"fingerprint": "875accbbf21dd164"
+},
+{
+"sql": "SELECT ::jsonb",
+"normalized": "select ::jsonb",
+"fingerprint": "11ed675ea2be9cf2"
+},
+{
+"sql": "array x.y */ ( null $2",
+"normalized": "array x.y */ ( ? ?",
+"fingerprint": "4ace3c19ede4dbdd"
+},
+{
+"sql": "$1from/*-7\"Order\"and'it''s'",
+"normalized": "?from/*-7\"order\"and?",
+"fingerprint": "6fd452a368d2b870"
+},
+{
+"sql": "insert into t values ($1, $2);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),($1,$2::jsonb, now()),($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "set , ] 3.14 ; \u00b2 in    /* 'multi\nline' NULL",
+"normalized": "set , ] ? ; \u00b2 in /* ? ?",
+"fingerprint": "cfaf39edf91dc96c"
+},
+{
+"sql": "/* c */ now() 'it''s' )",
+"normalized": "now() ? )",
+"fingerprint": "8488230dfb989cea"
+},
+{
+"sql": "insert into t values (null, true) , (null, true) , (null, true)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u0437$2FALSEnull)\u0661\u0662?,$2\u0130",
+"normalized": "\u0437\u0430\u043a\u0430\u0437?falsenull)??,?i\u0307",
+"fingerprint": "ea7d4b41b1e60747"
+},
+{
+"sql": "\"null\" . select   $10",
+"normalized": "\"null\" . select ?",
+"fingerprint": "6b82574019e0ec71"
+},
+{
+"sql": "set",
+"normalized": "set",
+"fingerprint": "65c10dc3549fe074"
+},
+{
+"sql": "array,where#012$1arrayupdate::jsonbvaluesinNullcol_1",
+"normalized": "array,where ?arrayupdate::jsonbvaluesinnullcol_1",
+"fingerprint": "2c3c82f225bb0103"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u0437NULL",
+"normalized": "\u0437\u0430\u043a\u0430\u0437null",
+"fingerprint": "8faf9bf4e43eb2c3"
+},
+{
+"sql": "/* c */?[)42'multi\nline'",
+"normalized": "?[)??",
+"fingerprint": "800c653316d1467b"
+},
+{
+"sql": "valuesinsert into t\u001f$$2*/update(set\u00b242\u0437\u0430\u043a\u0430\u0437",
+"normalized": "valuesinsert into t $?*/update(set\u00b242\u0437\u0430\u043a\u0430\u0437",
+"fingerprint": "6218dced9145e96c"
+},
+{
+"sql": "in\t(\t1e10\n\u001f\u00b2'multi\nline'(trueSELECTset",
+"normalized": "in ( 1e10 \u00b2?(trueselectset",
+"fingerprint": "63ca87a5c1520d10"
+},
+{
+"sql": "::jsonb ( t1    \u00a0 */ set _ 3.14 'it''s' 1.5x #011 --c\n ]",
+"normalized": "::jsonb ( t1 */ set _ ? ? ?.5x ]",
+"fingerprint": "970775e161ff5023"
+},
+{
+"sql": "#011",
+"normalized": "",
+"fingerprint": "da39a3ee5e6b4b0d"
+},
+{
+"sql": "_ t1 42 'abc' Null \n \"null\" values , -7   ::jsonb x.y",
+"normalized": "_ t1 ? ? ? \"null\" values , ? ::jsonb x.y",
+"fingerprint": "9e68a232a44b828d"
+},
+{
+"sql": "--c\n ( ' 42 and \"null\" from",
+"normalized": "( ' ? and \"null\" from",
+"fingerprint": "7617e024f40841d8"
+},
+{
+"sql": "SELECT",
+"normalized": "select",
+"fingerprint": "81448fe273247b53"
+},
+{
+"sql": "insert into t values (x)",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "#040",
+"normalized": "#?",
+"fingerprint": "60a01c52bf3c14a2"
+},
+{
+"sql": "$1x.y-7\nt1\t/*true'\u00a0array#012",
+"normalized": "?x.y-? t1 /*?' array",
+"fingerprint": "6f436808791688f0"
+},
+{
+"sql": "_ 0 =",
+"normalized": "_ ? =",
+"fingerprint": "2fc81f730cf666e4"
+},
+{
+"sql": "1e10FALSEselect$2update\"null\"$21--c\n42.5",
+"normalized": "1e10falseselect?update\"null\"? ?",
+"fingerprint": "38ef2a5f94ae4290"
+},
+{
+"sql": "FALSE Null from ( 0 /* \"null\" FALSE FALSE ] ' \"null\" /*",
+"normalized": "? ? from ( ? /* \"null\" ? ? ] ' \"null\" /*",
+"fingerprint": "dbdf9935e5c4024f"
+},
+{
+"sql": "insert into t values (x) , (x) , (x)",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "\t null . \u0416",
+"normalized": "? . \u0436",
+"fingerprint": "aeaddc71384ba3db"
+},
+{
+"sql": "\u00b2 set . \n array $ 1 --c\n",
+"normalized": "\u00b2 set . array $ ?",
+"fingerprint": "b7ca9bdb35401f7d"
+},
+{
+"sql": "'it''s'/* c */,#011insert into t]\"Order\"\t$10;'it''s'values$  ",
+"normalized": "? , insert into t]\"order\" ?;?values$",
+"fingerprint": "3886d824fc6b84bc"
+},
+{
+"sql": "$ ] (   ( array",
+"normalized": "$ ] ( ( array",
+"fingerprint": "01571a476e3d47c1"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),\n($1,$2::jsonb, now()),\n($1,$2::jsonb, now()),\n($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "( x.y",
+"normalized": "( x.y",
+"fingerprint": "256b968caf488c8c"
+},
+{
+"sql": "null a1",
+"normalized": "? a1",
+"fingerprint": "b8597ab8ded4a7b3"
+},
+{
+"sql": "insert into t values (x);",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "\"null\"",
+"normalized": "\"null\"",
+"fingerprint": "8c1030365643f1f4"
+},
+{
+"sql": "$10=and1/*(FALSE/* c */;3.14values",
+"normalized": "?=and1 ;?.14values",
+"fingerprint": "e2370a8288b12d8a"
+},
+{
+"sql": "1e10)",
+"normalized": "1e10)",
+"fingerprint": "adf315aaa5e862fe"
+},
+{
+"sql": "\u0661\u0662 NULL Null --c\n #012 $ 1 insert into t \n $1 [",
+"normalized": "? ? ? $ ? insert into t ? [",
+"fingerprint": "380604155ebddc7d"
+},
+{
+"sql": "update423.14$10)'it''s'1.5x''where)\"Order\"",
+"normalized": "update423.14?)?1.5x?where)\"order\"",
+"fingerprint": "bf300ad5c03b66c3"
+},
+{
+"sql": "  ' update ( ; ( \u0661\u0662 1 SELECT",
+"normalized": "' update ( ; ( ? ? select",
+"fingerprint": "61555a018e610e95"
+},
+{
+"sql": "insert into t values ($1, $2) , ($1, $2) , ($1, $2) , ($1, $2)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": ", \t $2 set - \u00b2 \u0416 $1 ,",
+"normalized": ", ? set - \u00b2 \u0436 ? ,",
+"fingerprint": "7982127f0c205ddd"
+},
+{
+"sql": "insert into t values (a, (b)),(a, (b)) returning id",
+"normalized": "insert into t values (a, (b)) returning id",
+"fingerprint": "70037b290e36b7f8"
+},
+{
+"sql": "\" 'abc' \u0661\u0662 from \u0437\u0430\u043a\u0430\u0437 'it''s'",
+"normalized": "\" ? ? from \u0437\u0430\u043a\u0430\u0437 ?",
+"fingerprint": "d8435a1a8dbd77a6"
+},
+{
+"sql": "col_1 SELECT values #011 \u001f now() null   'abc'",
+"normalized": "col_1 select values now() ? ?",
+"fingerprint": "c50d472501a7d4f4"
+},
+{
+"sql": "'abc'    from /* c */ ( SELECT . \u00a0 \n ,",
+"normalized": "? from ( select . ,",
+"fingerprint": "217ed8f4f76df299"
+},
+{
+"sql": "'abc' -7 /* c */ now() ::jsonb select ) ? = t1 \"null\"    ( \u001f",
+"normalized": "? ? now() ::jsonb select ) ? = t1 \"null\" (",
+"fingerprint": "48b097ac576e0e8f"
+},
+{
+"sql": "from'multi\nline'a1\"Order\"$2\tx.yupdate",
+"normalized": "from?a1\"order\"? x.yupdate",
+"fingerprint": "d6872e2299d97a76"
+},
+{
+"sql": "] ] ; ( , . 1.5x true \" #011 = 1 \u0416 t1",
+"normalized": "] ] ; ( , . ?.5x ? \" = ? \u0436 t1",
+"fingerprint": "6fc40f8f09e91ffd"
+},
+{
+"sql": "x.y insert into t ( (",
+"normalized": "x.y insert into t ( (",
+"fingerprint": "6613ea30386fac46"
+},
+{
+"sql": "t1\u0661\u0662\u0661\u0662col_1,)\n-)(now()\"null\"",
+"normalized": "t1\u0661\u0662\u0661\u0662col_1,) -)(now()\"null\"",
+"fingerprint": "be9461ec196b45ff"
+},
+{
+"sql": "SELECT /*",
+"normalized": "select /*",
+"fingerprint": "643929da182a5331"
+},
+{
+"sql": ".542-7now()[x.yselect/*#040,'abc'arrayarray\u001f",
+"normalized": ".542-7now()[x.yselect/*#?,?arrayarray",
+"fingerprint": "e97237fa0006923d"
+},
+{
+"sql": "421",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "_ #011 \"Order\" #011 ( , Null (",
+"normalized": "_ \"order\" ( , ? (",
+"fingerprint": "3afca29efba3b3a0"
+},
+{
+"sql": "\u00a0/* c */  _now()arrayinsert into tvalues1e10x.y''$10in_",
+"normalized": "_now()arrayinsert into tvalues1e10x.y??in_",
+"fingerprint": "1be549f9c10d7364"
+},
+{
+"sql": "insert into t values (?),\n(?),\n(?),\n(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "col_1col_1",
+"normalized": "col_1col_1",
+"fingerprint": "fd0291fccf17b0a3"
+},
+{
+"sql": "'multi\nline' ? .5 null $1 true select and",
+"normalized": "? ? .5 ? ? ? select and",
+"fingerprint": "1565a63446328841"
+},
+{
+"sql": "$'multi\nline'updatenow();/*a1FALSE::jsonb",
+"normalized": "$?updatenow();/*a1false::jsonb",
+"fingerprint": "a4fda0d84452290d"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),\n($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "insert into t values (a, (b));",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()), ($1,$2::jsonb, now()), ($1,$2::jsonb, now())",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "insert into t values (?), (?);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "?,(",
+"normalized": "?,(",
+"fingerprint": "f426312a63f8976a"
+},
+{
+"sql": "'multi\nline''multi\nline'NULL\"null\"'abc'0fromupdateinsert into t",
+"normalized": "?null\"null\"?0fromupdateinsert into t",
+"fingerprint": "41442d11fbb32b05"
+},
+{
+"sql": "[ ( 'it''s' set ,   $10 null $10 -7 from (",
+"normalized": "[ ( ? set , ? ? ? ? from (",
+"fingerprint": "420339767ec3aff0"
+},
+{
+"sql": "::jsonb'multi\nline'3.14\u0130null01.5xnow()SELECTselect,array.\u0661\u0662",
+"normalized": "::jsonb?3.14i\u0307null01.5xnow()selectselect,array.\u0661\u0662",
+"fingerprint": "74ec640de95b7f92"
+},
+{
+"sql": "FALSE \n",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "insert into t values (null, true)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\"null\" \n ' and x.y t1",
+"normalized": "\"null\" ' and x.y t1",
+"fingerprint": "faf4304812712c15"
+},
+{
+"sql": "0",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "insert into t values (null, true),(null, true),(null, true) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "$(-#04003.14#040FALSE$$10select\u0130",
+"normalized": "$(-#?#040false$?selecti\u0307",
+"fingerprint": "68574b8a94a60579"
+},
+{
+"sql": "'multi\nline' 42 \u00a0 'it''s' ) $10 --c\n \n ] 1",
+"normalized": "? ? ? ) ? ] ?",
+"fingerprint": "d611d9d8c47d085a"
+},
+{
+"sql": "insert into t values ($1, $2) , ($1, $2) , ($1, $2) , ($1, $2) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "$21truet1\u0130*/[insert into t1e10setnull",
+"normalized": "?truet1i\u0307*/[insert into t1e10setnull",
+"fingerprint": "a2b19d1d8e09a797"
+},
+{
+"sql": "insert into t values (x),(x),(x),(x) returning id",
+"normalized": "insert into t values (x) returning id",
+"fingerprint": "426374106101312a"
+},
+{
+"sql": "true 3.14 ' \t ( ) . /* c */",
+"normalized": "? ? ' ( ) .",
+"fingerprint": "e565ef9749d1cb11"
+},
+{
+"sql": "and.5 #012(t1update,\"null\"",
+"normalized": "and.5 (t1update,\"null\"",
+"fingerprint": "22919d2a1b47185f"
+},
+{
+"sql": "3.14 set ? $2 #012 1.5x and",
+"normalized": "? set ? ? ?.5x and",
+"fingerprint": "503dc5c80620946d"
+},
+{
+"sql": "'multi\nline' a1",
+"normalized": "? a1",
+"fingerprint": "b8597ab8ded4a7b3"
+},
+{
+"sql": "insert into t values ( 1 ),( 1 ) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "--c\n t1 ; /* col_1",
+"normalized": "t1 ; /* col_1",
+"fingerprint": "3910fda87ab597cd"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()) returning id",
+"normalized": "insert into t values (?,?::jsonb, now()) returning id",
+"fingerprint": "54273627dd8468f0"
+},
+{
+"sql": "3.14",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "--c\n \u0130 /* c */ 'abc' SELECT Null a1",
+"normalized": "i\u0307 ? select ? a1",
+"fingerprint": "53266030ebbd1546"
+},
+{
+"sql": "and--c\ninsert into t\u0437\u0430\u043a\u0430\u0437array1-and  ",
+"normalized": "and insert into t\u0437\u0430\u043a\u0430\u0437array1-and",
+"fingerprint": "92bfca01e4cd5b11"
+},
+{
+"sql": "$1 [",
+"normalized": "? [",
+"fingerprint": "c9a06b2f3337d98c"
+},
+{
+"sql": "\u0130",
+"normalized": "i\u0307",
+"fingerprint": "3b988a21a3706a53"
+},
+{
+"sql": "$1 FALSE $    \t \" ;",
+"normalized": "? ? $ \"",
+"fingerprint": "620fcdf2d96b6c6f"
+},
+{
+"sql": "-7 , update FALSE t1",
+"normalized": "? , update ? t1",
+"fingerprint": "1ae1f6b4d5bbb332"
+},
+{
+"sql": "insert into t values (a, (b)),\n(a, (b)),\n(a, (b)),\n(a, (b));",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": "\t#011$",
+"normalized": "$",
+"fingerprint": "3cdf2936da2fc556"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()) returning id",
+"normalized": "insert into t values (?,?::jsonb, now()) returning id",
+"fingerprint": "54273627dd8468f0"
+},
+{
+"sql": " ?NullNull]\n::jsonb*/",
+"normalized": "?nullnull] ::jsonb*/",
+"fingerprint": "c51fefe447514f48"
+},
+{
+"sql": "insert into t values (null, true);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ($1, $2),($1, $2),($1, $2) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "1.5x in",
+"normalized": "?.5x in",
+"fingerprint": "ca752f9da2b383fe"
+},
+{
+"sql": "\u0130 3.14 ( = FALSE ) set ;",
+"normalized": "i\u0307 ? ( = ? ) set",
+"fingerprint": "e16ca554d989190e"
+},
+{
+"sql": "set ] now() 1e10 values \u001f",
+"normalized": "set ] now() 1e10 values",
+"fingerprint": "0742ded0b82c4f68"
+},
+{
+"sql": "'multi\nline'#011)a1insert into t$10true'multi\nline'",
+"normalized": "? )a1insert into t???",
+"fingerprint": "70b90e18d17b8a80"
+},
+{
+"sql": "insert into t values (a, (b)),(a, (b))",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": "true update insert into t 1 col_1 /* c */ 1e10 where 0 select where   ",
+"normalized": "? update insert into t ? col_1 1e10 where ? select where",
+"fingerprint": "1866260cb7549853"
+},
+{
+"sql": "(''\u0661\u0662ina1",
+"normalized": "(?\u0661\u0662ina1",
+"fingerprint": "1ab8655c572a5bc3"
+},
+{
+"sql": "set , set in \n",
+"normalized": "set , set in",
+"fingerprint": "ad68b5eaf4938523"
+},
+{
+"sql": "Null",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "\u0416x.y\u00a0\u00a0'it''s'  insetin3.14/* c */Null",
+"normalized": "\u0436x.y ? insetin3.14 ?",
+"fingerprint": "1607453e43820cfa"
+},
+{
+"sql": "$10    where \u001f \u001f where Null   ,",
+"normalized": "? where where ? ,",
+"fingerprint": "1bd6313fb3647df3"
+},
+{
+"sql": "\u001f /* \"null\" ) = )",
+"normalized": "/* \"null\" ) = )",
+"fingerprint": "2266545689b1ae13"
+},
+{
+"sql": "insert into t values (?),(?),(?)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\"Order\" _ values /* c */",
+"normalized": "\"order\" _ values",
+"fingerprint": "9ee61fb2172171bf"
+},
+{
+"sql": "insert into t values (a, (b)), (a, (b)), (a, (b))",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": "insert into t values (?),(?);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ( 1 ) , ( 1 ) , ( 1 )",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\n /* /* ) \"null\" col_1 3.14 'abc' ] ? in ( ?",
+"normalized": "/* /* ) \"null\" col_1 ? ? ] ? in ( ?",
+"fingerprint": "7bb5136f434fd51b"
+},
+{
+"sql": "array\u001f\u00b2\u0130'abc'--c\n1e10*/421e10-",
+"normalized": "array \u00b2i\u0307? 1e10*/421e10-",
+"fingerprint": "4e578b5b619ef2cc"
+},
+{
+"sql": "insert into t values ($1, $2) , ($1, $2) , ($1, $2) , ($1, $2)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\u0661\u0662SELECT'it''s'",
+"normalized": "\u0661\u0662select?",
+"fingerprint": "3651dd744005874b"
+},
+{
+"sql": "--c\n /* set $2 values 1.5x .5",
+"normalized": "/* set ? values ?.5x .5",
+"fingerprint": "0f8e218233cded5b"
+},
+{
+"sql": "#012 \"Order\" 1",
+"normalized": "\"order\" ?",
+"fingerprint": "f5e5570141457e0d"
+},
+{
+"sql": "insert into tnow()NULL(SELECT[?SELECT",
+"normalized": "insert into tnow()?(select[?select",
+"fingerprint": "e762dc5b3f56c5ac"
+},
+{
+"sql": "#012;,where",
+"normalized": ";,where",
+"fingerprint": "40dca404f8a07c84"
+},
+{
+"sql": "and ( from \u0416 from 0 .5 1 /* c */",
+"normalized": "and ( from \u0436 from ? .5 ?",
+"fingerprint": "ffe6c475b3cf2346"
+},
+{
+"sql": "insert into t values (?),(?),(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "$ Null #012 a1 now() \u001f /* c */ 3.14 Null",
+"normalized": "$ ? a1 now() ? ?",
+"fingerprint": "892cb9f440092b2e"
+},
+{
+"sql": "where./* c */''in(in)-\u00a0insert into t\u00b2col_1",
+"normalized": "where. ?in(in)- insert into t\u00b2col_1",
+"fingerprint": "47035adba7ce1953"
+},
+{
+"sql": "\n 42 ' now() set where $ set ( , array SELECT",
+"normalized": "? ' now() set where $ set ( , array select",
+"fingerprint": "37ec8c032592b651"
+},
+{
+"sql": "insert into t values ($1, $2), ($1, $2), ($1, $2), ($1, $2);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "11.5xsett1$10.53.14(\u001f",
+"normalized": "?.5xsett1?.53.14(",
+"fingerprint": "b8522b66fd046c71"
+},
+{
+"sql": "SELECT?/* c */\u00a0*/t1",
+"normalized": "select? */t1",
+"fingerprint": "45959bb57b3db948"
+},
+{
+"sql": "1\u001fupdate\u001f?1e10valuestruenow()\n#040$2SELECT",
+"normalized": "? update ?1e10valuestruenow() #??select",
+"fingerprint": "8680d82281665098"
+},
+{
+"sql": "SELECT",
+"normalized": "select",
+"fingerprint": "81448fe273247b53"
+},
+{
+"sql": "_'it''s'Nullx.ycol_1\u0416*/ 1.5x",
+"normalized": "_?nullx.ycol_1\u0436*/ ?.5x",
+"fingerprint": "156301ad7fd229aa"
+},
+{
+"sql": "  'abc'",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "\u00b2 . \u00b2 col_1 ::jsonb",
+"normalized": "\u00b2 . \u00b2 col_1 ::jsonb",
+"fingerprint": "b90ed6c6f05e8885"
+},
+{
+"sql": "null#040",
+"normalized": "?#?",
+"fingerprint": "014adae3147a77c4"
+},
+{
+"sql": "insert into t values (x),(x),(x)",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "col_1x.yNULLsetNULL\u00b2::jsonbNull3.141  ''",
+"normalized": "col_1x.ynullsetnull\u00b2::jsonbnull3.141 ?",
+"fingerprint": "541d1c3202ad6cdb"
+},
+{
+"sql": "\u0661\u0662 \"Order\" $1 --c\n from col_1 _ select insert into t",
+"normalized": "? \"order\" ? from col_1 _ select insert into t",
+"fingerprint": "4d854c8ea20500aa"
+},
+{
+"sql": "null 1e10",
+"normalized": "? 1e10",
+"fingerprint": "4f7a071294fb602f"
+},
+{
+"sql": "col_1 x.yt1",
+"normalized": "col_1 x.yt1",
+"fingerprint": "436e61c292a07e09"
+},
+{
+"sql": "-7    and",
+"normalized": "? and",
+"fingerprint": "dc73e648870d2df5"
+},
+{
+"sql": "$2and  #012SELECT'\"$1\n\u0661\u0662null",
+"normalized": "?and select'\"? \u0661\u0662null",
+"fingerprint": "3330e8762d32d783"
+},
+{
+"sql": "1-\u00a0/* c */\u0437\u0430\u043a\u0430\u04371e10x.y",
+"normalized": "?- \u0437\u0430\u043a\u0430\u04371e10x.y",
+"fingerprint": "1086f49a3fe73c58"
+},
+{
+"sql": "'abc'(\u0416::jsonb::jsonbx.yx.y\u0661\u0662in",
+"normalized": "?(\u0436::jsonb::jsonbx.yx.y\u0661\u0662in",
+"fingerprint": "5d12feeb6aa76068"
+},
+{
+"sql": "=$100",
+"normalized": "=?",
+"fingerprint": "9f64d1d497efaa2d"
+},
+{
+"sql": "SELECT null 'abc' #040 \u00a0 ' #011 [ set ''",
+"normalized": "select ? ? #? ?'",
+"fingerprint": "0601ce022313754c"
+},
+{
+"sql": "insert into t values ( 1 ) , ( 1 ) , ( 1 );",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "  #011 = '' ? 42 = #011",
+"normalized": "= ? ? ? =",
+"fingerprint": "c31704151d14a5f5"
+},
+{
+"sql": "1e10in\u0416$2and]null3.14''#012::jsonbvalues  ",
+"normalized": "1e10in\u0436?and]null3.14? ::jsonbvalues",
+"fingerprint": "b6b1a9e67bfe0c18"
+},
+{
+"sql": "$2\"null\"insert into t",
+"normalized": "?\"null\"insert into t",
+"fingerprint": "0974bad70ada8404"
+},
+{
+"sql": "true and NULL ] ) set \"null\" \"null\" \u0661\u0662",
+"normalized": "? and ? ] ) set \"null\" \"null\" ?",
+"fingerprint": "3c4eb945661905a0"
+},
+{
+"sql": "\u00a0 \u0661\u0662 in in [ 'multi\nline' in ] ) )",
+"normalized": "? in in [ ? in ] ) )",
+"fingerprint": "6d6eb3bfa1fb2e67"
+},
+{
+"sql": "\u0416 ]",
+"normalized": "\u0436 ]",
+"fingerprint": "d59ddb14ae5a9c76"
+},
+{
+"sql": "NULL \u001f and $2 where ) 42 42 = $1 'multi\nline' a1 a1 ::jsonb",
+"normalized": "? and ? where ) ? ? = ? ? a1 a1 ::jsonb",
+"fingerprint": "22019bbfc157b379"
+},
+{
+"sql": "update SELECT ::jsonb ) ) x.y update \n #040 t1 now()",
+"normalized": "update select ::jsonb ) ) x.y update #? t1 now()",
+"fingerprint": "69510a07a7426d42"
+},
+{
+"sql": "\u001f::jsonb",
+"normalized": "::jsonb",
+"fingerprint": "aacfe2fadcf2286f"
+},
+{
+"sql": "?#011\"''1",
+"normalized": "? \"?1",
+"fingerprint": "5dcdb8be02bbe1e6"
+},
+{
+"sql": "col_1 col_1 ; \u00b2 --c\n \u0661\u0662",
+"normalized": "col_1 col_1 ; \u00b2 ?",
+"fingerprint": "1714d5032ad1ed45"
+},
+{
+"sql": "\"null\"(''\u0130\u0130$2(,1.5x'abc'",
+"normalized": "\"null\"(?i\u0307i\u0307?(,?.5x?",
+"fingerprint": "b7aecdad4342e22b"
+},
+{
+"sql": "insert into t values (?),\n(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "\"Order\" */ 1e10 in #011 \u0416",
+"normalized": "\"order\" */ 1e10 in \u0436",
+"fingerprint": "69e0c6d25666708e"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u0437",
+"normalized": "\u0437\u0430\u043a\u0430\u0437",
+"fingerprint": "b1b985f0a3824425"
+},
+{
+"sql": "insert into t values (x), (x), (x)",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "1e10 \u0130 \u0130 and t1 insert into t ( null x.y",
+"normalized": "1e10 i\u0307 i\u0307 and t1 insert into t ( ? x.y",
+"fingerprint": "dcf32e4ae12ee9b6"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),($1,$2::jsonb, now())",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "now() /* [ a1 )",
+"normalized": "now() /* [ a1 )",
+"fingerprint": "a35a5b01cfe8e495"
+},
+{
+"sql": ", Null ::jsonb ) . col_1 $ /*",
+"normalized": ", ? ::jsonb ) . col_1 $ /*",
+"fingerprint": "10d1589fbc3cae31"
+},
+{
+"sql": "*/ .5 $ = \u00b2 \u001f ::jsonb -7 insert into t \u0416",
+"normalized": "*/ .5 $ = \u00b2 ::jsonb ? insert into t \u0436",
+"fingerprint": "4dc9575cf3d2d502"
+},
+{
+"sql": "/*\u0130),\"-7\u0130\nwhere\u001f",
+"normalized": "/*i\u0307),\"-7i\u0307 where",
+"fingerprint": "6ee797436db20552"
+},
+{
+"sql": "values \" NULL a1 '' , /* c */ #040   0 \u0416 3.14",
+"normalized": "values \" ? a1 ? , #? ? \u0436 ?",
+"fingerprint": "ea55f4bef479a184"
+},
+{
+"sql": "insert into t values (null, true) , (null, true)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "setupdateNull\u00a0])#011values\u001fin;\u00b2;",
+"normalized": "setupdatenull ]) values in;\u00b2",
+"fingerprint": "9635571aefccb48c"
+},
+{
+"sql": "$10 1 #011 $1 #012 _ ( $1 true",
+"normalized": "? ? ? _ ( ? ?",
+"fingerprint": "f9cfe2b23bc381f5"
+},
+{
+"sql": "insert into t values (?) , (?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "0\u0130Null,1#011truenull(\u0661\u0662",
+"normalized": "0i\u0307?,? truenull(?",
+"fingerprint": "94ae6cbdb7542fa1"
+},
+{
+"sql": "insert into t values (?)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),($1,$2::jsonb, now()),($1,$2::jsonb, now())",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "array\"Order\"\u0661\u0662from$2null?from",
+"normalized": "array\"order\"\u0661\u0662from???from",
+"fingerprint": "c69f76212be513b8"
+},
+{
+"sql": "(Null\n\"null\"'abc'$0\u0130,",
+"normalized": "(? \"null\"??i\u0307,",
+"fingerprint": "082210cc316f531d"
+},
+{
+"sql": "[,(\u00b2'multi\nline'\"null\"null]Null,t1'abc'1e10where",
+"normalized": "[,(\u00b2?\"null\"null]?,t1?1e10where",
+"fingerprint": "c10ce4cc15e7c333"
+},
+{
+"sql": "\n \n \u001f",
+"normalized": "",
+"fingerprint": "da39a3ee5e6b4b0d"
+},
+{
+"sql": "\u0661\u06623.14\u0130FALSE/* c */_''\"null\"?(;\"",
+"normalized": "?.14i\u0307? _?\"null\"?(;\"",
+"fingerprint": "5ad6df1d63c4115b"
+},
+{
+"sql": "SELECT ( 0 , , and values 3.14",
+"normalized": "select ( ? , , and values ?",
+"fingerprint": "a0de972125d088c1"
+},
+{
+"sql": "00#0400\"null\"",
+"normalized": "?#0400\"null\"",
+"fingerprint": "3818854f70bffda9"
+},
+{
+"sql": "()",
+"normalized": "()",
+"fingerprint": "f9065fa7389750e1"
+},
+{
+"sql": ", .5 0 .5 .5 ) t1 ) update #011 \u00a0",
+"normalized": ", .5 ? .5 .5 ) t1 ) update",
+"fingerprint": "027ef816deefdf26"
+},
+{
+"sql": "insert into t values ($1, $2) , ($1, $2) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "insert into t values in ) ::jsonb select t1 a1 \u0437\u0430\u043a\u0430\u0437 /* #012 \u00b2 values from",
+"normalized": "insert into t values in ) ::jsonb select t1 a1 \u0437\u0430\u043a\u0430\u0437 /* \u00b2 values from",
+"fingerprint": "7ef4b106b65b58d4"
+},
+{
+"sql": "insert into t values (null, true);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": ")'it''s';/*true\"$2/*",
+"normalized": ")?;/*true\"?/*",
+"fingerprint": "d5c8490a13f0df68"
+},
+{
+"sql": "$1 \" 'multi\nline'",
+"normalized": "? \" ?",
+"fingerprint": "04354241bab4aaa8"
+},
+{
+"sql": "\")$1))=true/* c */$1NULL::jsonb)$1",
+"normalized": "\")?))=? ??::jsonb)?",
+"fingerprint": "e5c26a422d9c0911"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()), ($1,$2::jsonb, now()), ($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "insert into t values (null, true), (null, true), (null, true), (null, true)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),($1,$2::jsonb, now()),($1,$2::jsonb, now()),($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "\n\"null\"?1e10",
+"normalized": "\"null\"?1e10",
+"fingerprint": "676c06e21b6ab0b8"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u0437",
+"normalized": "\u0437\u0430\u043a\u0430\u0437",
+"fingerprint": "b1b985f0a3824425"
+},
+{
+"sql": ") ::jsonb \u001f ] , /* $1 */ $ x.y ::jsonb FALSE #011",
+"normalized": ") ::jsonb ] , $ x.y ::jsonb ?",
+"fingerprint": "dec44ecae2287ffa"
+},
+{
+"sql": "\t a1 ? ) .5 _ now() 'abc' insert into t",
+"normalized": "a1 ? ) .5 _ now() ? insert into t",
+"fingerprint": "cb510e98090abe96"
+},
+{
+"sql": "FALSE.insert into t\nnow()'it''s'(-7#011",
+"normalized": "?.insert into t now()?(?",
+"fingerprint": "c18539d1febeba1c"
+},
+{
+"sql": "insert into t values (?),\n(?),\n(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "valuesvalues1.5xand\nvalues$2in\t$10NULL\"null\"\t",
+"normalized": "valuesvalues1.5xand values?in ?null\"null\"",
+"fingerprint": "2cf9027534549ce9"
+},
+{
+"sql": "*/$2\u001f['multi\nline')",
+"normalized": "*/? [?)",
+"fingerprint": "ee27dcc41255e604"
+},
+{
+"sql": "#012 x.y null --c\n , '' \u0130 from",
+"normalized": "x.y ? , ? i\u0307 from",
+"fingerprint": "c296acf82759be98"
+},
+{
+"sql": ", , set $10 t1 3.14 /* c */ null = now()",
+"normalized": ", , set ? t1 ? ? = now()",
+"fingerprint": "a5790090d96dee76"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()),\n($1,$2::jsonb, now()),\n($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u043742(\"Order\"(\u001f\u0416,_from-'#011\"null\"",
+"normalized": "\u0437\u0430\u043a\u0430\u043742(\"order\"( \u0436,_from-' \"null\"",
+"fingerprint": "acd60a02b43c177c"
+},
+{
+"sql": "$2 now()",
+"normalized": "? now()",
+"fingerprint": "b8498407bf94ece4"
+},
+{
+"sql": "\u00b2\"($10set",
+"normalized": "\u00b2\"(?set",
+"fingerprint": "7f5cc31ce96ca4d2"
+},
+{
+"sql": "*/,,1e10x.y\u00a0",
+"normalized": "*/,,1e10x.y",
+"fingerprint": "4e9752c95c4a7c3c"
+},
+{
+"sql": "col_1 \u001f insert into t ( Null",
+"normalized": "col_1 insert into t ( ?",
+"fingerprint": "df0180294c0681ee"
+},
+{
+"sql": "=/*,a1update",
+"normalized": "=/*,a1update",
+"fingerprint": "61b841b52274dde9"
+},
+{
+"sql": "insert into t values ($1, $2),\n($1, $2);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now());",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "in /* c */ $1 ) --c\n and , \" */ 3.14 1",
+"normalized": "in ? ) and , \" */ ? ?",
+"fingerprint": "888f84bcbeeacec7"
+},
+{
+"sql": "'multi\nline' #011 '' FALSE \u0130 ? '  ",
+"normalized": "? ? ? i\u0307 ? '",
+"fingerprint": "746b6d9f459c99c4"
+},
+{
+"sql": "= \"null\" 1 \u0437\u0430\u043a\u0430\u0437 , NULL 1 /* ,    now() . \t ,",
+"normalized": "= \"null\" ? \u0437\u0430\u043a\u0430\u0437 , ? ? /* , now() . ,",
+"fingerprint": "86d4448ce9c24f74"
+},
+{
+"sql": "SELECT /* c */",
+"normalized": "select",
+"fingerprint": "81448fe273247b53"
+},
+{
+"sql": ")updateinsert into t",
+"normalized": ")updateinsert into t",
+"fingerprint": "c85cce5168eab854"
+},
+{
+"sql": "\"Order\"'multi\nline'\n-7(updatecol_1update,",
+"normalized": "\"order\"? ?(updatecol_1update,",
+"fingerprint": "aa44ee58c91bdf0a"
+},
+{
+"sql": "(\u0416=col_1",
+"normalized": "(\u0436=col_1",
+"fingerprint": "657cf75738c5036d"
+},
+{
+"sql": "insert into t values ($1, $2),\n($1, $2) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "a1",
+"normalized": "a1",
+"fingerprint": "f29bc91bbdab169f"
+},
+{
+"sql": "  .5 = \u0416 ) $ \u00a0 - null . a1 'multi\nline'",
+"normalized": ".5 = \u0436 ) $ - ? . a1 ?",
+"fingerprint": "820a63ba8aa05423"
+},
+{
+"sql": "#040\u001f$10insert into t-7",
+"normalized": "#? ?insert into t-?",
+"fingerprint": "5c952bafb3a55d24"
+},
+{
+"sql": "values::jsonbnull]\n)\"3.14",
+"normalized": "values::jsonbnull] )\"3.14",
+"fingerprint": "0f04012536f2e80e"
+},
+{
+"sql": "'   and 1.5x #040",
+"normalized": "' and ?.5x #?",
+"fingerprint": "bf1f263c73ee0911"
+},
+{
+"sql": "\u0130[::jsonbnow()-7insert into t  \"null\"",
+"normalized": "i\u0307[::jsonbnow()-7insert into t \"null\"",
+"fingerprint": "3856582371d51ea8"
+},
+{
+"sql": "42 SELECT 'it''s' values ) )",
+"normalized": "? select ? values ) )",
+"fingerprint": "147ebb8abc1be47d"
+},
+{
+"sql": "Null ( ::jsonb \t Null set $2 \u00a0 /* ' values",
+"normalized": "? ( ::jsonb ? set ? /* ' values",
+"fingerprint": "dda8553811f98033"
+},
+{
+"sql": "SELECT \u0437\u0430\u043a\u0430\u0437 values from \u0437\u0430\u043a\u0430\u0437 \u0437\u0430\u043a\u0430\u0437 3.14 _ $10",
+"normalized": "select \u0437\u0430\u043a\u0430\u0437 values from \u0437\u0430\u043a\u0430\u0437 \u0437\u0430\u043a\u0430\u0437 ? _ ?",
+"fingerprint": "2417c678c5d0b71d"
+},
+{
+"sql": "t1]nullwhere\u00a0SELECT\u0416",
+"normalized": "t1]nullwhere select\u0436",
+"fingerprint": "94b13efcbfbe3279"
+},
+{
+"sql": "select null ) ;",
+"normalized": "select ? )",
+"fingerprint": "d5eda7e705d5a70a"
+},
+{
+"sql": "from[updatecol_11e10=\u001farray'abc'\n\"#011true\n",
+"normalized": "from[updatecol_11e10= array? \" ?",
+"fingerprint": "1517c16f6bf0a750"
+},
+{
+"sql": "null #040",
+"normalized": "? #?",
+"fingerprint": "5539e2a8b0a7c760"
+},
+{
+"sql": "now()1e10\"null\"'it''s'\n-7  ",
+"normalized": "now()1e10\"null\"? ?",
+"fingerprint": "8d1db7aaba543390"
+},
+{
+"sql": "insert into t values (a, (b)), (a, (b)), (a, (b)), (a, (b))",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": "\u001f #040 $ values ? #040 \u00a0 and $10 null 3.14 1e10 \u0661\u0662 -",
+"normalized": "#? $ values ? #? and ? ? ? 1e10 ? -",
+"fingerprint": "087869e97b406a30"
+},
+{
+"sql": "\u001f 'multi\nline' 'it''s' '' from true from $",
+"normalized": "? ? ? from ? from $",
+"fingerprint": "2e2adb848b94d212"
+},
+{
+"sql": "1.5x \u0130 \"null\" ( ? \u0130 null \"null\"",
+"normalized": "?.5x i\u0307 \"null\" ( ? i\u0307 ? \"null\"",
+"fingerprint": "a4389e16fd644558"
+},
+{
+"sql": ", '' from where where",
+"normalized": ", ? from where where",
+"fingerprint": "a4f3bdb463c65196"
+},
+{
+"sql": ")and\nNULL[)true",
+"normalized": ")and ?[)?",
+"fingerprint": "0c0db659fc00f6c9"
+},
+{
+"sql": "insert into t values (?),\n(?)",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\u0130)array\u0437\u0430\u043a\u0430\u0437[\u001fand\u00b2select,/* c */'' ",
+"normalized": "i\u0307)array\u0437\u0430\u043a\u0430\u0437[ and\u00b2select, ?",
+"fingerprint": "978b93d7a136a8a6"
+},
+{
+"sql": "NULLupdate(=)0 /* c */",
+"normalized": "nullupdate(=)?",
+"fingerprint": "b486d15fffe35ffe"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u0437 $2 --c\n null (",
+"normalized": "\u0437\u0430\u043a\u0430\u0437 ? ? (",
+"fingerprint": "08cd0d8a5af73d36"
+},
+{
+"sql": "insert into t values (?);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values (x)",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "$1\"Order\"0,\u0437\u0430\u043a\u0430\u0437now()#0121",
+"normalized": "?\"order\"0,\u0437\u0430\u043a\u0430\u0437now() ?",
+"fingerprint": "e2cb2b04f86de2ea"
+},
+{
+"sql": "a1 Null NULL col_1 \u0661\u0662 ) in - and \u001f #011",
+"normalized": "a1 ? ? col_1 ? ) in - and",
+"fingerprint": "3fd5a4afc3b8161b"
+},
+{
+"sql": "insert into t values ( 1 ), ( 1 ), ( 1 )",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "insert into t values ($1, $2),($1, $2),($1, $2);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "array--c\na1\u0661\u0662,1.5whereFALSE,\u0416.5Null",
+"normalized": "array a1\u0661\u0662,?.5wherefalse,\u0436.5null",
+"fingerprint": "79b959b9d0d801d8"
+},
+{
+"sql": "\u0661\u0662 -7 null in",
+"normalized": "? ? ? in",
+"fingerprint": "5fe38b4f1eb6c353"
+},
+{
+"sql": "insert into t values (?),(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "$2 )",
+"normalized": "? )",
+"fingerprint": "f92b75bca9f422f6"
+},
+{
+"sql": "--c\n--c\n\"Order\"(.5col_1/*select''.3.14*/",
+"normalized": "\"order\"(.5col_1",
+"fingerprint": "a1691c40f02aa4cf"
+},
+{
+"sql": "insert into t values (null, true), (null, true), (null, true);",
+"normalized": "insert into t values (?)",
+"fingerprint": "480681f50cbdb481"
+},
+{
+"sql": "\"null\" Null 1e10 t1 ( a1 FALSE \t",
+"normalized": "\"null\" ? 1e10 t1 ( a1 ?",
+"fingerprint": "774e2409741e40df"
+},
+{
+"sql": "=a1\"null\"\"*/?",
+"normalized": "=a1\"null\"\"*/?",
+"fingerprint": "ec9eceeaabe66206"
+},
+{
+"sql": "\u0130t1,infrom--c\nvaluesfrom3.14",
+"normalized": "i\u0307t1,infrom valuesfrom3.14",
+"fingerprint": "50ca20cfd91acf24"
+},
+{
+"sql": "SELECT\"null\"'multi\nline'$2/*(,,",
+"normalized": "select\"null\"??/*(,,",
+"fingerprint": "6714896bdc80e58b"
+},
+{
+"sql": "*/ #012 ' update /* c */ /* c */ t1 select /* c */ and",
+"normalized": "*/ ' update t1 select and",
+"fingerprint": "cb09cfa8d7b2a96d"
+},
+{
+"sql": "'null-,,;$10.5=updatet1",
+"normalized": "'?-,,;?.5=updatet1",
+"fingerprint": "36f6815a48df24e1"
+},
+{
+"sql": "insert into t values (a, (b)), (a, (b)), (a, (b)), (a, (b))",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": ",",
+"normalized": ",",
+"fingerprint": "5c10b5b2cd673a06"
+},
+{
+"sql": "col_10values$2('''it''s'a1",
+"normalized": "col_10values?(?a1",
+"fingerprint": "88154271914dc80c"
+},
+{
+"sql": "'null",
+"normalized": "'?",
+"fingerprint": "4cdaedc3484f2408"
+},
+{
+"sql": "\nt1[SELECT\u001f$2$1;  #012\"null\"",
+"normalized": "t1[select ??; \"null\"",
+"fingerprint": "57ae21a021e28cce"
+},
+{
+"sql": "\u00b2/* c *//*1e10'it''s'",
+"normalized": "\u00b2 /*1e10?",
+"fingerprint": "f8fda82862874525"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()) returning id",
+"normalized": "insert into t values (?,?::jsonb, now()) returning id",
+"fingerprint": "54273627dd8468f0"
+},
+{
+"sql": "#040(updateand'abc'",
+"normalized": "#?(updateand?",
+"fingerprint": "17e09eeb3f34f18b"
+},
+{
+"sql": "values , true 0   values $10",
+"normalized": "values , ? ? values ?",
+"fingerprint": "c4df5b5ef1dc5c64"
+},
+{
+"sql": "\u0661\u0662",
+"normalized": "?",
+"fingerprint": "5bab61eb53176449"
+},
+{
+"sql": "]",
+"normalized": "]",
+"fingerprint": "4ff447b8ef42ca51"
+},
+{
+"sql": ";.) ]",
+"normalized": ";.) ]",
+"fingerprint": "db290490cbcb0926"
+},
+{
+"sql": "$10a1.true",
+"normalized": "?a1.?",
+"fingerprint": "170e8c2322b87c8a"
+},
+{
+"sql": "1.5x.\u0661\u0662,set\u0661\u0662\u0130",
+"normalized": "?.5x.\u0661\u0662,set\u0661\u0662i\u0307",
+"fingerprint": "6e6f87eea25beeca"
+},
+{
+"sql": "?*/,-\u00a0values,\"#040'multi\nline'\"",
+"normalized": "?*/,- values,\"#??\"",
+"fingerprint": "2471c6e1a9e02a7c"
+},
+{
+"sql": "']NULL*/3.14\u0437\u0430\u043a\u0430\u0437",
+"normalized": "']?*/?.14\u0437\u0430\u043a\u0430\u0437",
+"fingerprint": "eb06a5952c8f0fc5"
+},
+{
+"sql": "x.y(whereNULL\"null\"$10\"null\"col_1]'abc'1.5x\"Order\"\t",
+"normalized": "x.y(wherenull\"null\"?\"null\"col_1]?1.5x\"order\"",
+"fingerprint": "6f422484e668f77c"
+},
+{
+"sql": "from3.14\u00a0selectNULL",
+"normalized": "from3.14 selectnull",
+"fingerprint": "aa1fa1cb2b195ba5"
+},
+{
+"sql": "NULL?'abc'3.14::jsonb_",
+"normalized": "???3.14::jsonb_",
+"fingerprint": "33dcbc02dba3ff75"
+},
+{
+"sql": "insert into t values (a, (b)),(a, (b)),(a, (b)),(a, (b))",
+"normalized": "insert into t values (a, (b))",
+"fingerprint": "89ec64a9a19b64e6"
+},
+{
+"sql": "array in 0 1.5x in \" \u00b2 \u0437\u0430\u043a\u0430\u0437 . -7   'it''s'",
+"normalized": "array in ? ?.5x in \" \u00b2 \u0437\u0430\u043a\u0430\u0437 . ? ?",
+"fingerprint": "562fa432982bb8a2"
+},
+{
+"sql": "0true/*\"Null$1_;3.14 ",
+"normalized": "0true/*\"null?_;?",
+"fingerprint": "f81b18c5cc6ac81b"
+},
+{
+"sql": "truearray;array#040$::jsonb",
+"normalized": "truearray;array#?$::jsonb",
+"fingerprint": "29c911ffb579ce04"
+},
+{
+"sql": "insert into t values (?),\n(?),\n(?),\n(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "select .5 */ '' -7 = 42 'it''s' in _",
+"normalized": "select .5 */ ? ? = ? ? in _",
+"fingerprint": "a1d08e7f0f6bd550"
+},
+{
+"sql": "$10::jsonbSELECT#012\u001fnull''\n",
+"normalized": "?::jsonbselect ??",
+"fingerprint": "9e71e4cd6a5dfd9f"
+},
+{
+"sql": "\"null\" 3.14 values [ ?    null ] 1",
+"normalized": "\"null\" ? values [ ? ? ] ?",
+"fingerprint": "8fc063f7d0faac6d"
+},
+{
+"sql": "\u0437\u0430\u043a\u0430\u0437 col_1 values \"null\" col_1 \u0437\u0430\u043a\u0430\u0437 set null ? null $1 3.14 $10 [",
+"normalized": "\u0437\u0430\u043a\u0430\u0437 col_1 values \"null\" col_1 \u0437\u0430\u043a\u0430\u0437 set ? ? ? ? ? ? [",
+"fingerprint": "fc9e95fa09da3c72"
+},
+{
+"sql": "from \t \u0437\u0430\u043a\u0430\u0437 $10 x.y",
+"normalized": "from \u0437\u0430\u043a\u0430\u0437 ? x.y",
+"fingerprint": "b70fab9a4bd3b33f"
+},
+{
+"sql": "values -7 t1 values",
+"normalized": "values ? t1 values",
+"fingerprint": "66a35a21cdc33e3d"
+},
+{
+"sql": "insert into t values ( 1 ) , ( 1 ) , ( 1 ) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "insert into t values (x);",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "(;::jsonb  (and$2\u00b2#0401.5x",
+"normalized": "(;::jsonb (and?\u00b2#?.5x",
+"fingerprint": "64c4b6f68da8c46e"
+},
+{
+"sql": "-7 and - 'multi\nline'",
+"normalized": "? and - ?",
+"fingerprint": "2911539b7ca94f79"
+},
+{
+"sql": "0 ? from ) x.y $2 \n ] 1e10 \"null\" ( where where",
+"normalized": "? ? from ) x.y ? ] 1e10 \"null\" ( where where",
+"fingerprint": "8363731feb9529ab"
+},
+{
+"sql": "insert into t values (?),\n(?) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": ";Null[())\u0130-(;",
+"normalized": ";?[())i\u0307-(",
+"fingerprint": "1a0ce828c9f15f0c"
+},
+{
+"sql": "\u0416 1.5x . , where ] 1 $ ) )",
+"normalized": "\u0436 ?.5x . , where ] ? $ ) )",
+"fingerprint": "191ea14f94163cfc"
+},
+{
+"sql": "#040set\"Order\"and.",
+"normalized": "#040set\"order\"and.",
+"fingerprint": "b89eadb8c3c55729"
+},
+{
+"sql": "'multi\nline'#012.5  t1true\"Order\",\u001f)$'",
+"normalized": "? .5 t1true\"order\", )$'",
+"fingerprint": "dcaeb26c3827c291"
+},
+{
+"sql": "\"null\".''1e10\n$2col_1\u0416, ::jsonb",
+"normalized": "\"null\".?1e10 ?col_1\u0436, ::jsonb",
+"fingerprint": "8161727771015055"
+},
+{
+"sql": "#011 \u00b2 \u0437\u0430\u043a\u0430\u0437 array",
+"normalized": "\u00b2 \u0437\u0430\u043a\u0430\u0437 array",
+"fingerprint": "e8ef00ba6b8f0f5e"
+},
+{
+"sql": "( 1.5x where \u0661\u0662 select",
+"normalized": "( ?.5x where ? select",
+"fingerprint": "4f67c0c200a7691b"
+},
+{
+"sql": "#012?[\u0437\u0430\u043a\u0430\u0437\"Order\"\u00a042,setSELECTNull/*",
+"normalized": "?[\u0437\u0430\u043a\u0430\u0437\"order\" ?,setselectnull/*",
+"fingerprint": "07723629e2c67bad"
+},
+{
+"sql": "'it''s' SELECT select insert into t select ,",
+"normalized": "? select select insert into t select ,",
+"fingerprint": "287a5ca6bdf8c259"
+},
+{
+"sql": "'multi\nline' where /* c */ ] ) 1.5x , , update col_1 [ \n , from",
+"normalized": "? where ] ) ?.5x , , update col_1 [ , from",
+"fingerprint": "62c8517a0860c060"
+},
+{
+"sql": ". NULL [ -7 0 x.y \" ::jsonb ::jsonb ( ) \t [",
+"normalized": ". ? [ ? ? x.y \" ::jsonb ::jsonb ( ) [",
+"fingerprint": "48291a454eb7f6a0"
+},
+{
+"sql": "insert into t values (null, true),(null, true),(null, true) returning id",
+"normalized": "insert into t values (?) returning id",
+"fingerprint": "a0bdbe73e6800478"
+},
+{
+"sql": "::jsonb _ update",
+"normalized": "::jsonb _ update",
+"fingerprint": "54a2f28179619ea0"
+},
+{
+"sql": ", $1 \t t1 3.14 select update /* , , FALSE",
+"normalized": ", ? t1 ? select update /* , , ?",
+"fingerprint": "d24ff1d95fde94c0"
+},
+{
+"sql": "\")(inNULLarray'multi\nline'",
+"normalized": "\")(innullarray?",
+"fingerprint": "128b0caa6e51a972"
+},
+{
+"sql": "$1 $1 $10 0 'abc' /* c */",
+"normalized": "? ? ? ? ?",
+"fingerprint": "869cad7e67e4913d"
+},
+{
+"sql": "/* c */'abc'$10?\u00a0",
+"normalized": "???",
+"fingerprint": "2d86c2a659e364e9"
+},
+{
+"sql": "-7 .",
+"normalized": "? .",
+"fingerprint": "2716c1ffd1310ce3"
+},
+{
+"sql": "( \n ( NULL \"Order\"",
+"normalized": "( ( ? \"order\"",
+"fingerprint": "e724682d334ab575"
+},
+{
+"sql": "insert into t values (x) , (x);",
+"normalized": "insert into t values (x)",
+"fingerprint": "65c0fffbbde5dc7c"
+},
+{
+"sql": "$ ;",
+"normalized": "$",
+"fingerprint": "3cdf2936da2fc556"
+},
+{
+"sql": "values'abc'in42in;true)",
+"normalized": "values?in42in;?)",
+"fingerprint": "eeb4fcb6e9c52351"
+},
+{
+"sql": "\u0661\u0662 \"null\" SELECT $1 1.5x ''",
+"normalized": "? \"null\" select ? ?.5x ?",
+"fingerprint": "6e8ee18ffe23b9fb"
+},
+{
+"sql": "insert into t --c\n select 'it''s' #040 /* c */",
+"normalized": "insert into t select ? #?",
+"fingerprint": "3ed9e6dd5088f696"
+},
+{
+"sql": "FALSE ( [ array */ \u0416 x.y ::jsonb \u0661\u0662 = --c\n where insert into t",
+"normalized": "? ( [ array */ \u0436 x.y ::jsonb ? = where insert into t",
+"fingerprint": "367ba81938bb5f96"
+},
+{
+"sql": "insert into t values (x), (x), (x), (x) returning id",
+"normalized": "insert into t values (x) returning id",
+"fingerprint": "426374106101312a"
+},
+{
+"sql": "?t1\"Order\"\u00b2)$1)'multi\nline')",
+"normalized": "?t1\"order\"\u00b2)?)?)",
+"fingerprint": "9c6bc035afa53216"
+},
+{
+"sql": ";='multi\nline'andfrom\u0130",
+"normalized": ";=?andfromi\u0307",
+"fingerprint": "968f3c64464e4825"
+},
+{
+"sql": "$2)",
+"normalized": "?)",
+"fingerprint": "920ffb8104fbb898"
+},
+{
+"sql": "insert into t values ($1,$2::jsonb, now()), ($1,$2::jsonb, now())",
+"normalized": "insert into t values (?,?::jsonb, now())",
+"fingerprint": "896de67015f2cf01"
+},
+{
+"sql": "  a1",
+"normalized": "a1",
+"fingerprint": "f29bc91bbdab169f"
+},
+{
+"sql": "\"null\"[$2update(SELECTvalues$2",
+"normalized": "\"null\"[?update(selectvalues?",
+"fingerprint": "d8faf7bb24defb9c"
+},
+{
+"sql": "in;)SELECT-.5?\u0416t1int1NULL\"null\"",
+"normalized": "in;)select-.5?\u0436t1int1null\"null\"",
+"fingerprint": "cdeca42cbd43af2e"
+},
+{
+"sql": ";/* c */insert into t",
+"normalized": "; insert into t",
+"fingerprint": "aeeb171613bc87b4"
+},
+{
+"sql": "#011.nullFALSE",
+"normalized": ".nullfalse",
+"fingerprint": "b81a30b2ba8f44ad"
+},
+{
+"sql": "insert into t \n null \u0661\u0662 \"null\" 1.5x -7 \u0130 1.5x $   \t",
+"normalized": "insert into t ? ? \"null\" ?.5x ? i\u0307 ?.5x $",
+"fingerprint": "4a264368a45026ab"
+},
+{
+"sql": "0 .5 $ ;",
+"normalized": "? .5 $",
+"fingerprint": "26edf941b5483b1e"
+},
+{
+"sql": "now() 3.14 1 = ( \u0416 \u0130",
+"normalized": "now() ? ? = ( \u0436 i\u0307",
+"fingerprint": "5a901d79830d1af4"
+},
+{
+"sql": "[\u00b2,$''fromin$1/*a1\u001f/* c */.x.y",
+"normalized": "[\u00b2,$?fromin? .x.y",
+"fingerprint": "382c1dff01c35f2e"
+},
+{
+"sql": ";array-and)'multi\nline'*/x.y$1(;x.yarraya1",
+"normalized": ";array-and)?*/x.y?(;x.yarraya1",
+"fingerprint": "07cc7cedfea4aa22"
+},
+{
+"sql": "1e10 ) #040 now()",
+"normalized": "1e10 ) #? now()",
+"fingerprint": "6e3df1302a3af2a6"
+},
+{
+"sql": ") 1e10 ? now() set \u00b2 ; /* where $ /* \u0130 t1",
+"normalized": ") 1e10 ? now() set \u00b2 ; /* where $ /* i\u0307 t1",
+"fingerprint": "221584eb1cacb33f"
+},
+{
+"sql": "' 1 SELECT 'multi\nline' = and #040 col_1",
+"normalized": "?multi line' = and #? col_1",
+"fingerprint": "ca70536d990b648b"
+}
+]
